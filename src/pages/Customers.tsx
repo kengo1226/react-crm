@@ -54,15 +54,15 @@ export const Customers = () => {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "未対応":
-        return "bg-red-100 text-red-700 border-red-200";
+        return "bg-red-50 text-red-700 border-red-200";
       case "アプローチ中":
-        return "bg-blue-100 text-blue-700 border-blue-200";
+        return "bg-blue-50 text-blue-700 border-blue-200";
       case "商談中":
-        return "bg-yellow-100 text-yellow-800 border-yellow-300";
+        return "bg-yellow-50 text-yellow-800 border-yellow-300";
       case "成約":
-        return "bg-green-100 text-green-700 border-green-200";
+        return "bg-green-50 text-green-700 border-green-200";
       default:
-        return "bg-gray-100 text-gray-700 border-gray-300";
+        return "bg-gray-50 text-gray-700 border-gray-300";
     }
   };
 
@@ -84,29 +84,49 @@ export const Customers = () => {
           onAdd={handleAddCustomer}
         />
       )}
-      <div className="customer-area mt-8">
-        <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {customers.map((customer) => {
-            return (
-              <li
-                key={customer.id}
-                className="bg-white border border-gray-200 rounded-lg shadow-sm p-5 transition-shadow relative overflow-hidden"
-              >
-                <h3 className="text-lg font-bold text-gray-800 leading-tight mb-2">
-                  {customer.companyName}
-                </h3>
-                <p className="text-gray-600 text-sm mb-1">
-                  担当: {customer.name}
-                </p>
-                <span
-                  className={`inline-block px-2 py-1 bg-gray-100 border border-gray-300 rounded text-xs font-semibold text-gray-700 mt-2 ${getStatusColor(customer.status)}`}
+
+      <div className="customer-area mt-4 max-w-5xl mx-auto">
+        {/* リスト全体を囲むフレーム */}
+        <div className="bg-white border border-gray-300 rounded-md shadow-sm overflow-hidden">
+          <ul className="w-full">
+            {/* ヘッダー行 */}
+            <li className="grid grid-cols-12 gap-4 px-6 py-3 bg-gray-100 border-b border-gray-300 text-sm font-bold text-gray-700 items-center">
+              <div className="col-span-5">会社名</div>
+              <div className="col-span-4">担当者名</div>
+              <div className="col-span-3">対応状況</div>
+            </li>
+
+            {/* データ行 */}
+            {customers.map((customer) => {
+              return (
+                <li
+                  key={customer.id}
+                  className="grid grid-cols-12 gap-4 px-6 py-3 border-b border-gray-200 last:border-none hover:bg-gray-50 transition-colors items-center"
                 >
-                  {customer.status}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+                  <div className="col-span-5">
+                    <h3 className="text-sm font-bold text-gray-900 truncate">
+                      {customer.companyName}
+                    </h3>
+                  </div>
+                  <div className="col-span-4">
+                    <p className="text-sm text-gray-600 truncate">
+                      {customer.name}
+                    </p>
+                  </div>
+                  <div className="col-span-3 flex justify-start">
+                    <span
+                      className={`inline-flex items-center justify-center px-2.5 py-1 border rounded-sm text-xs font-bold ${getStatusColor(
+                        customer.status,
+                      )}`}
+                    >
+                      {customer.status}
+                    </span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </div>
     </div>
   );
