@@ -39,7 +39,12 @@ export const Customers = () => {
   const [customers, setCustomers] = useState<Customer[]>(initialCustomerData);
   const [modalOpen, setModalOpen] = useState(false);
 
-  //クリック登録の関数
+  const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
+  const [customerToDelete, setCustomerToDelete] = useState<Customer | null>(
+    null,
+  );
+
+  // 登録関数
   const handleAddCustomer = (data: FormData) => {
     const newCustomer: Customer = {
       id: crypto.randomUUID(),
@@ -50,7 +55,15 @@ export const Customers = () => {
     setCustomers([...customers, newCustomer]);
   };
 
-  // statusでクラス名を変更する
+  // 削除関数
+  const handleConfirmDelete = () => {
+    if (customerToDelete) {
+      setCustomers(customers.filter((c) => c.id !== customerToDelete.id));
+      setCustomerToDelete(null);
+    }
+  };
+
+  // ステータスカラー設定
   const getStatusColor = (status: string) => {
     switch (status) {
       case "未対応":
@@ -78,6 +91,7 @@ export const Customers = () => {
         </button>
       </header>
 
+      {/* 登録モーダル */}
       {modalOpen && (
         <InputModal
           onClose={() => setModalOpen(false)}
@@ -85,30 +99,74 @@ export const Customers = () => {
         />
       )}
 
+      {/* 削除確認モーダル */}
+      {customerToDelete && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg shadow-lg p-6 w-full max-w-md">
+            <h2 className="text-lg font-bold text-gray-900 mb-4">
+              顧客データの削除
+            </h2>
+            <p className="text-gray-600 mb-6">
+              本当に「
+              <span className="font-bold text-gray-900">
+                {customerToDelete.companyName}
+              </span>
+              」を削除しますか？
+              <br />
+              この操作は取り消せません。
+            </p>
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={() => setCustomerToDelete(null)}
+                className="px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 font-bold rounded-md transition"
+              >
+                キャンセル
+              </button>
+              <button
+                onClick={handleConfirmDelete}
+                className="px-4 py-2 text-white bg-red-600 hover:bg-red-700 font-bold rounded-md shadow-sm transition"
+              >
+                削除する
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* メニュー外をクリックした時に閉じるための透明なカバー */}
+      {activeMenuId && (
+        <div
+          className="fixed inset-0 z-10"
+          onClick={() => setActiveMenuId(null)}
+        ></div>
+      )}
+
       <div className="customer-area mt-4 max-w-5xl mx-auto">
-        {/* リスト全体を囲むフレーム */}
-        <div className="bg-white border border-gray-300 rounded-md shadow-sm overflow-hidden">
+        <div className="bg-white border border-gray-300 rounded-md shadow-sm overflow-visible">
           <ul className="w-full">
-            {/* ヘッダー行 */}
+            {/* ヘッダー */}
             <li className="grid grid-cols-12 gap-4 px-6 py-3 bg-gray-100 border-b border-gray-300 text-sm font-bold text-gray-700 items-center">
               <div className="col-span-5">会社名</div>
-              <div className="col-span-4">担当者名</div>
+              <div className="col-span-3">担当者名</div>
               <div className="col-span-3">対応状況</div>
+              <div className="col-span-1 text-center">操作</div>
             </li>
 
             {/* データ行 */}
             {customers.map((customer) => {
+              const isMenuOpen = activeMenuId === customer.id;
+
               return (
                 <li
                   key={customer.id}
-                  className="grid grid-cols-12 gap-4 px-6 py-3 border-b border-gray-200 last:border-none hover:bg-gray-50 transition-colors items-center"
+                  className="grid grid-cols-12 gap-4 px-6 py-3 border-b border-gray-200 last:border-none hover:bg-gray-50 transition-colors items-center relative"
                 >
                   <div className="col-span-5">
                     <h3 className="text-sm font-bold text-gray-900 truncate">
                       {customer.companyName}
                     </h3>
                   </div>
-                  <div className="col-span-4">
+                  <div className="col-span-3">
                     <p className="text-sm text-gray-600 truncate">
                       {customer.name}
                     </p>
@@ -121,6 +179,50 @@ export const Customers = () => {
                     >
                       {customer.status}
                     </span>
+                  </div>
+
+                  {/* 操作メニュー */}
+                  <div className="col-span-1 flex justify-center relative z-20">
+                    <button
+                      onClick={() =>
+                        setActiveMenuId(isMenuOpen ? null : customer.id)
+                      }
+                      className="p-1 rounded-md text-gray-400 hover:text-gray-700 hover:bg-gray-200 transition"
+                      aria-label="メニューを開く"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="h-5 w-5"
+                        viewBox="0 0 20 20"
+                        fill="currentColor"
+                      >
+                        <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
+                      </svg>
+                    </button>
+
+                    {/* ポップアップメニュー */}
+                    {isMenuOpen && (
+                      <div className="absolute right-6 top-8 w-32 bg-white border border-gray-200 rounded-md shadow-lg py-1 z-30">
+                        <button
+                          className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                          onClick={() => {
+                            setActiveMenuId(null);
+                            alert("編集機能は未実装です");
+                          }}
+                        >
+                          編集
+                        </button>
+                        <button
+                          className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+                          onClick={() => {
+                            setActiveMenuId(null);
+                            setCustomerToDelete(customer);
+                          }}
+                        >
+                          削除
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </li>
               );
