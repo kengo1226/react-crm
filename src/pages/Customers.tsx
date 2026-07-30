@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { InputModal, type FormData } from "../components/InputModal";
 
 type Customer = {
@@ -43,6 +44,9 @@ export const Customers = () => {
   const [customerToDelete, setCustomerToDelete] = useState<Customer | null>(
     null,
   );
+
+  // navigate関数
+  const navigate = useNavigate();
 
   // 登録関数
   const handleAddCustomer = (data: FormData) => {
@@ -155,6 +159,9 @@ export const Customers = () => {
             {/* データ行 */}
             {customers.map((customer) => {
               const isMenuOpen = activeMenuId === customer.id;
+              console.log(
+                `customer.id: ${customer.id}, activeMenuId: ${activeMenuId}, isMenuOpen: ${isMenuOpen}`,
+              );
 
               return (
                 <li
@@ -207,7 +214,9 @@ export const Customers = () => {
                           className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                           onClick={() => {
                             setActiveMenuId(null);
-                            alert("編集機能は未実装です");
+                            navigate(`/customers/${customer.id}/edit`, {
+                              state: { customer },
+                            });
                           }}
                         >
                           編集

@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Link, Outlet } from "react-router-dom";
 import { Customers } from "./pages/Customers";
 import { Dashboard } from "./pages/Dashboard";
+import { CustomerEdit } from "./pages/CustomerEdit";
 
 const DashboardLayout = () => {
   return (
@@ -41,6 +42,7 @@ function App() {
         <Route element={<DashboardLayout />}>
           <Route path="/" element={<Dashboard />} />
           <Route path="/customers" element={<Customers />} />
+          <Route path="/customers/:id/edit" element={<CustomerEdit />} />
         </Route>
       </Routes>
     </BrowserRouter>
