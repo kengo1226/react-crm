@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { InputModal, type FormData } from "../components/InputModal";
+import { supabase } from "../lib/supabase";
 
 type Customer = {
   id: string;
@@ -9,35 +10,36 @@ type Customer = {
   status: string;
 };
 
-const initialCustomerData: Customer[] = [
-  {
-    id: "1",
-    companyName: "株式会社テクノソリューションズ",
-    name: "山田太郎",
-    status: "未対応",
-  },
-  {
-    id: "2",
-    companyName: "グローバル商事株式会社",
-    name: "吉田次郎",
-    status: "アプローチ中",
-  },
-  {
-    id: "3",
-    companyName: "株式会社デザインシステム",
-    name: "鈴木花子",
-    status: "商談中",
-  },
-  {
-    id: "4",
-    companyName: "株式会社テック",
-    name: "ジョン・スミス",
-    status: "成約",
-  },
-];
+// DBを作る前のダミーデータ
+// const initialCustomerData: Customer[] = [
+//   {
+//     id: "1",
+//     companyName: "株式会社テクノソリューションズ",
+//     name: "山田太郎",
+//     status: "未対応",
+//   },
+//   {
+//     id: "2",
+//     companyName: "グローバル商事株式会社",
+//     name: "吉田次郎",
+//     status: "アプローチ中",
+//   },
+//   {
+//     id: "3",
+//     companyName: "株式会社デザインシステム",
+//     name: "鈴木花子",
+//     status: "商談中",
+//   },
+//   {
+//     id: "4",
+//     companyName: "株式会社テック",
+//     name: "ジョン・スミス",
+//     status: "成約",
+//   },
+// ];
 
 export const Customers = () => {
-  const [customers, setCustomers] = useState<Customer[]>(initialCustomerData);
+  const [customers, setCustomers] = useState<Customer[]>([]);
   const [modalOpen, setModalOpen] = useState(false);
 
   const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
@@ -45,26 +47,69 @@ export const Customers = () => {
     null,
   );
 
+  // Supabaseからデータ取得
+  useEffect(() => {
+    let ignore = false;
+
+    const fetchCustomers = async () => {
+      const { data, error } = await supabase
+        .from("customers")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (ignore) return; // アンマウント後や再実行後は結果を反映しない
+
+      if (error) {
+        console.error("データの取得に失敗しました:", error);
+      } else {
+        // 取得したデータをStateにセットする
+        setCustomers(data || []);
+      }
+    };
+
+    fetchCustomers();
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
   // navigate関数
   const navigate = useNavigate();
 
   // 登録関数
-  const handleAddCustomer = (data: FormData) => {
-    const newCustomer: Customer = {
-      id: crypto.randomUUID(),
-      companyName: data.companyName,
-      name: data.name,
-      status: data.status,
-    };
-    setCustomers([...customers, newCustomer]);
+  const handleAddCustomer = async (data: FormData) => {
+    const { data: inserted, error } = await supabase
+      .from("customers")
+      .insert({
+        companyName: data.companyName,
+        name: data.name,
+        status: data.status,
+      })
+      .select()
+      .single();
+
+    if (error) {
+      console.error("登録に失敗しました:", error);
+      return;
+    }
+    setCustomers((prev) => [inserted, ...prev]);
   };
 
-  // 削除関数
-  const handleConfirmDelete = () => {
-    if (customerToDelete) {
-      setCustomers(customers.filter((c) => c.id !== customerToDelete.id));
-      setCustomerToDelete(null);
+  // 削除機能
+  const handleConfirmDelete = async () => {
+    if (!customerToDelete) return;
+    const { error } = await supabase
+      .from("customers")
+      .delete()
+      .eq("id", customerToDelete.id);
+
+    if (error) {
+      console.error("削除に失敗しました:", error);
+      return;
     }
+    setCustomers((prev) => prev.filter((c) => c.id !== customerToDelete.id));
+    setCustomerToDelete(null);
   };
 
   // ステータスカラー設定
