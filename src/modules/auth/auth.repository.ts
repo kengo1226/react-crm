@@ -1,21 +1,20 @@
 import { supabase } from "../../lib/supabase";
 
+const appUrl = window.location.origin;
+
 export const authRepository = {
   async signUp(name: string, email: string, password: string) {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
-        data: {
-          name,
-        },
+        data: { name },
+        emailRedirectTo: `${appUrl}/`,
       },
     });
-    if (error != null || data.user == null) throw new Error(error?.message);
-    return {
-      ...data.user,
-      userName: data.user.user_metadata.name,
-    };
+
+    if (error) throw new Error(error.message);
+    return data;
   },
 
   async signIn(email: string, password: string) {
@@ -23,28 +22,15 @@ export const authRepository = {
       email,
       password,
     });
-    if (error != null || data.user == null) throw new Error(error?.message);
-    return {
-      ...data.user,
-      userName: data.user.user_metadata.name,
-    };
+
+    if (error || !data.user || !data.session) {
+      throw new Error(error?.message ?? "ログインに失敗しました。");
+    }
+    return data;
   },
 
   async logOut() {
     const { error } = await supabase.auth.signOut();
-    if (error) {
-      console.log("ログアウトエラー", error.message);
-      return;
-    }
-  },
-
-  async getCurrentUser() {
-    const { data, error } = await supabase.auth.getSession();
-    if (error != null) throw new Error(error?.message);
-    if (data.session == null) return;
-    return {
-      ...data.session.user,
-      userName: data.session.user.user_metadata.name,
-    };
+    if (error) throw new Error(error.message);
   },
 };

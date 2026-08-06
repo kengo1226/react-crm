@@ -94,13 +94,13 @@ export const InputModal = ({ onClose, onAdd }: InputModalProps) => {
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 transition"
+              className="px-4 py-2 bg-gray-200 text-gray-700 hover:bg-gray-300 transition"
             >
               キャンセル
             </button>
             <button
               type="submit"
-              className="px-4 py-2 bg-blue-600 text-white font-bold rounded-md hover:bg-blue-700 transition"
+              className="px-4 py-2 bg-blue-600 text-white font-bold hover:bg-blue-700 transition"
             >
               登録
             </button>

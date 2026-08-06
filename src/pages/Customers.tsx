@@ -57,7 +57,7 @@ export const Customers = () => {
         .select("*")
         .order("created_at", { ascending: false });
 
-      if (ignore) return; // アンマウント後や再実行後は結果を反映しない
+      if (ignore) return;
 
       if (error) {
         console.error("データの取得に失敗しました:", error);
@@ -129,12 +129,12 @@ export const Customers = () => {
   };
 
   return (
-    <div>
+    <div className="mx-auto max-w-6xl text-gray-800">
       <header className="mb-8 p-4 border-b border-gray-300 flex justify-between items-center">
-        <h1 className="text-3xl font-bold text-gray-900">CRM</h1>
+        <h1 className="text-2xl font-normal text-gray-900">顧客一覧</h1>
         <button
           onClick={() => setModalOpen(true)}
-          className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg shadow-sm transition"
+          className="inline-flex w-fit items-center border border-blue-700 bg-blue-600 px-3 py-1.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1"
         >
           ＋ クイック登録
         </button>
@@ -167,13 +167,13 @@ export const Customers = () => {
             <div className="flex justify-end gap-3">
               <button
                 onClick={() => setCustomerToDelete(null)}
-                className="px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 font-bold rounded-md transition"
+                className="px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 font-bold transition"
               >
                 キャンセル
               </button>
               <button
                 onClick={handleConfirmDelete}
-                className="px-4 py-2 text-white bg-red-600 hover:bg-red-700 font-bold rounded-md shadow-sm transition"
+                className="px-4 py-2 text-white bg-red-600 hover:bg-red-700 font-bold shadow-sm transition"
               >
                 削除する
               </button>
@@ -182,7 +182,6 @@ export const Customers = () => {
         </div>
       )}
 
-      {/* メニュー外をクリックした時に閉じるための透明なカバー */}
       {activeMenuId && (
         <div
           className="fixed inset-0 z-10"
@@ -190,8 +189,8 @@ export const Customers = () => {
         ></div>
       )}
 
-      <div className="customer-area mt-4 max-w-5xl mx-auto">
-        <div className="bg-white border border-gray-300 rounded-md shadow-sm overflow-visible">
+      <div className="customer-area mt-4 mx-auto">
+        <div className="bg-white border border-gray-300 shadow-sm overflow-visible">
           <ul className="w-full">
             {/* ヘッダー */}
             <li className="grid grid-cols-12 gap-4 px-6 py-3 bg-gray-100 border-b border-gray-300 text-sm font-bold text-gray-700 items-center">
