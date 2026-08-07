@@ -1,4 +1,7 @@
 import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { supabase } from "../lib/supabase";
+import { StatCard } from "../components/StatCard";
 
 const announcements = [
   {
@@ -15,37 +18,89 @@ const announcements = [
   },
 ];
 
-const summaryRows = [
-  {
-    label: "登録顧客数",
-    value: "100",
-    unit: "社",
-    description: "登録済みの顧客（ダミーデータ）",
-  },
-  {
-    label: "今月の新規顧客",
-    value: "20",
-    unit: "社",
-    description: "今月追加した顧客（ダミーデータ）",
-  },
-  {
-    label: "対応予定",
-    value: "10",
-    unit: "件",
-    description: "期限が近い対応（ダミーデータ）",
-  },
-];
+// 過去のダミーデータ
+// const summaryRows = [
+//   {
+//     label: "登録顧客数",
+//     value: "100",
+//     unit: "社",
+//     description: "登録済みの顧客（ダミーデータ）",
+//   },
+//   {
+//     label: "今月の新規顧客",
+//     value: "20",
+//     unit: "社",
+//     description: "今月追加した顧客（ダミーデータ）",
+//   },
+//   {
+//     label: "対応予定",
+//     value: "10",
+//     unit: "件",
+//     description: "期限が近い対応（ダミーデータ）",
+//   },
+// ];
 
 export const Dashboard = () => {
+  const [totalCount, setTotalCount] = useState<number | null>(null);
+  const [thisMonthCount, setThisMonthCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    let ignore = false;
+
+    const fetchDashboardCounts = async () => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (!user) return;
+
+      const monthStart = new Date(
+        new Date().getFullYear(),
+        new Date().getMonth(),
+        1,
+      ).toISOString();
+
+      const [totalRes, monthRes] = await Promise.all([
+        supabase
+          .from("customers")
+          .select("*", { count: "exact", head: true })
+          .eq("user_id", user.id),
+        supabase
+          .from("customers")
+          .select("*", { count: "exact", head: true })
+          .eq("user_id", user.id)
+          .gte("created_at", monthStart),
+      ]);
+
+      if (ignore) return;
+
+      if (totalRes.error || monthRes.error) {
+        console.error(
+          "件数の取得に失敗しました:",
+          totalRes.error || monthRes.error,
+        );
+        return;
+      }
+
+      setTotalCount(totalRes.count ?? 0);
+      setThisMonthCount(monthRes.count ?? 0);
+    };
+
+    fetchDashboardCounts();
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
   return (
     <div className="mx-auto max-w-6xl text-gray-800">
       <header className="mb-5 flex flex-col gap-3 border-b border-gray-300 pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-normal text-gray-900">ダッシュボード</h1>
-          <p className="mt-1 text-sm text-gray-500">
-            現在、ダッシュボードに表示しているデータはダミーです。今後DBから取得した実際のデータを表示する予定です。
+          <p className="mt-1 text-sm text-gray-800 max-w-4xl border-2 border-gray-300 p-2 bg-gray-100">
+            現時点で使える機能は「顧客一覧」→「クイック登録」、「顧客一覧」の「削除」、「編集」、「登録されている総数の表示・確認」、「今月登録した顧客数の表示・確認」までです。
             <br />
-            現時点で使える機能は「顧客一覧」→「クイック登録」、「顧客一覧」の「削除」、「編集」までです。
+            今後、DBへの登録日を軸に、対応予定のステータスなども実装予定です。
           </p>
         </div>
         <Link
@@ -57,7 +112,22 @@ export const Dashboard = () => {
       </header>
 
       <div className="mb-5 grid gap-4 xl:grid-cols-3">
-        {summaryRows.map((summary) => (
+        <StatCard
+          title="登録顧客数"
+          description="登録済みの顧客総数"
+          value={totalCount}
+        />
+        <StatCard
+          title="今月の新規顧客"
+          description="今月追加した顧客数"
+          value={thisMonthCount}
+        />
+        <StatCard
+          title="対応予定"
+          description="対応予定の顧客数（ここはダミーです）"
+          value={0}
+        />
+        {/* {summaryRows.map((summary) => (
           <section
             key={summary.label}
             className="border border-gray-300 bg-white shadow-sm"
@@ -79,7 +149,7 @@ export const Dashboard = () => {
               </p>
             </div>
           </section>
-        ))}
+        ))} */}
       </div>
 
       <div className="grid items-start gap-5 lg:grid-cols-3">

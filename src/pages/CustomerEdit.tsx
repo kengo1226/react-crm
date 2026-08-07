@@ -130,13 +130,13 @@ export const CustomerEdit = () => {
         <div className="flex gap-3">
           <button
             onClick={() => navigate("/customers")}
-            className="px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 font-bold rounded-md transition"
+            className="px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 transition"
           >
             キャンセル
           </button>
           <button
             onClick={handleSave}
-            className="px-4 py-2 text-white bg-blue-600 hover:bg-blue-700 font-bold rounded-md shadow-sm transition"
+            className="px-4 py-2 text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition"
             disabled={saving}
           >
             {saving ? "保存中" : "保存する"}
@@ -148,7 +148,6 @@ export const CustomerEdit = () => {
 
       {/* フォーム部分 */}
       <div className="bg-white border border-gray-300 rounded-md shadow-sm p-6 space-y-6">
-        {/* 基本情報セクション */}
         <div>
           <h2 className="text-lg font-bold text-gray-900 border-b pb-2 mb-4">
             基本情報
@@ -185,7 +184,7 @@ export const CustomerEdit = () => {
           </div>
         </div>
 
-        {/* 担当者情報セクション */}
+        {/* 担当者情報 */}
         <div>
           <h2 className="text-lg font-bold text-gray-900 border-b pb-2 mb-4 mt-8">
             担当者情報
@@ -245,7 +244,7 @@ export const CustomerEdit = () => {
           </div>
         </div>
 
-        {/* メモセクション */}
+        {/* メモ */}
         <div>
           <h2 className="text-lg font-bold text-gray-900 border-b pb-2 mb-4 mt-8">
             特記事項
