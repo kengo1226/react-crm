@@ -1,7 +1,8 @@
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect, useCallback } from "react";
+import { useNavigate, Link } from "react-router-dom";
 import { InputModal, type FormData } from "../components/InputModal";
 import { supabase } from "../lib/supabase";
+import { Pagination } from "../components/Pagination";
 
 type Customer = {
   id: string;
@@ -9,34 +10,6 @@ type Customer = {
   name: string;
   status: string;
 };
-
-// DBを作る前のダミーデータ
-// const initialCustomerData: Customer[] = [
-//   {
-//     id: "1",
-//     companyName: "株式会社テクノソリューションズ",
-//     name: "山田太郎",
-//     status: "未対応",
-//   },
-//   {
-//     id: "2",
-//     companyName: "グローバル商事株式会社",
-//     name: "吉田次郎",
-//     status: "アプローチ中",
-//   },
-//   {
-//     id: "3",
-//     companyName: "株式会社デザインシステム",
-//     name: "鈴木花子",
-//     status: "商談中",
-//   },
-//   {
-//     id: "4",
-//     companyName: "株式会社テック",
-//     name: "ジョン・スミス",
-//     status: "成約",
-//   },
-// ];
 
 export const Customers = () => {
   const [customers, setCustomers] = useState<Customer[]>([]);
@@ -47,53 +20,63 @@ export const Customers = () => {
     null,
   );
 
-  // Supabaseからデータ取得
+  // ページネーション用
+  const PAGE_SIZE = 10;
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalCount, setTotalCount] = useState(0); // ← 足りなかったstate
+  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+
+  // Supabaseからデータ取得（削除・登録後にも呼び直せるよう関数化）
+  const fetchCustomers = useCallback(async () => {
+    const from = (currentPage - 1) * PAGE_SIZE;
+    const to = from + PAGE_SIZE - 1;
+
+    const { data, error, count } = await supabase
+      .from("customers")
+      .select("*", { count: "exact" })
+      .order("created_at", { ascending: false })
+      .range(from, to);
+
+    if (error) {
+      console.error("データの取得に失敗しました:", error);
+      return;
+    }
+    setCustomers(data || []);
+    setTotalCount(count || 0);
+  }, [currentPage]);
+
   useEffect(() => {
     let ignore = false;
 
-    const fetchCustomers = async () => {
-      const { data, error } = await supabase
-        .from("customers")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (ignore) return;
-
-      if (error) {
-        console.error("データの取得に失敗しました:", error);
-      } else {
-        // 取得したデータをStateにセットする
-        setCustomers(data || []);
-      }
-    };
-
-    fetchCustomers();
+    (async () => {
+      if (!ignore) await fetchCustomers();
+    })();
 
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [fetchCustomers]);
 
   // navigate関数
   const navigate = useNavigate();
 
   // 登録関数
   const handleAddCustomer = async (data: FormData) => {
-    const { data: inserted, error } = await supabase
-      .from("customers")
-      .insert({
-        companyName: data.companyName,
-        name: data.name,
-        status: data.status,
-      })
-      .select()
-      .single();
+    const { error } = await supabase.from("customers").insert({
+      companyName: data.companyName,
+      name: data.name,
+      status: data.status,
+    });
 
     if (error) {
       console.error("登録に失敗しました:", error);
       return;
     }
-    setCustomers((prev) => [inserted, ...prev]);
+    if (currentPage === 1) {
+      await fetchCustomers();
+    } else {
+      setCurrentPage(1);
+    }
   };
 
   // 削除機能
@@ -108,8 +91,15 @@ export const Customers = () => {
       console.error("削除に失敗しました:", error);
       return;
     }
-    setCustomers((prev) => prev.filter((c) => c.id !== customerToDelete.id));
+
     setCustomerToDelete(null);
+
+    // 今のページが1件しかなく、かつ最終ページでなければ、前のページに戻る
+    if (customers.length === 1 && currentPage > 1) {
+      setCurrentPage((prev) => prev - 1);
+    } else {
+      await fetchCustomers();
+    }
   };
 
   // ステータスカラー設定
@@ -203,9 +193,6 @@ export const Customers = () => {
             {/* データ行 */}
             {customers.map((customer) => {
               const isMenuOpen = activeMenuId === customer.id;
-              console.log(
-                `customer.id: ${customer.id}, activeMenuId: ${activeMenuId}, isMenuOpen: ${isMenuOpen}`,
-              );
 
               return (
                 <li
@@ -214,7 +201,9 @@ export const Customers = () => {
                 >
                   <div className="col-span-5">
                     <h3 className="text-sm font-bold text-gray-900 truncate">
-                      {customer.companyName}
+                      <Link to={`/customers/${customer.id}/edit`}>
+                        {customer.companyName}
+                      </Link>
                     </h3>
                   </div>
                   <div className="col-span-3">
@@ -282,6 +271,13 @@ export const Customers = () => {
             })}
           </ul>
         </div>
+
+        {/* ページネーション */}
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+        />
       </div>
     </div>
   );

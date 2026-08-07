@@ -45,22 +45,7 @@ export function SignIn() {
     <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4 sm:px-6 lg:px-8">
       <div className="w-full max-w-md space-y-8 rounded-lg bg-white p-8 shadow-md">
         <div className="flex flex-col items-center">
-          <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-gray-200">
-            <svg
-              className="h-6 w-6 text-gray-700"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 00-2 2zm10-10V7a4 4 0 00-8 0v4h8z"
-              />
-            </svg>
-          </div>
+          <h3 className="text-2xl font-bold text-gray-900 p-2">顧客管理CRM</h3>
           <h1 className="text-2xl font-bold text-gray-900">ログイン</h1>
         </div>
 
@@ -81,7 +66,7 @@ export function SignIn() {
               autoFocus
               value={values.email}
               onChange={handleChange("email")}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-blue-500"
+              className="mt-1 block w-full border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-blue-500"
             />
           </div>
 
@@ -101,7 +86,7 @@ export function SignIn() {
                 required
                 value={values.password}
                 onChange={handleChange("password")}
-                className="block w-full rounded-md border border-gray-300 px-3 py-2 pr-20 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-blue-500"
+                className="block w-full border border-gray-300 px-3 py-2 pr-20 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-blue-500"
               />
               <button
                 type="button"
@@ -132,7 +117,7 @@ export function SignIn() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="flex w-full justify-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex w-full justify-center bg-blue-700 px-4 py-2 text-md font-medium text-white shadow-sm transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSubmitting ? "ログイン中..." : "ログイン"}
           </button>

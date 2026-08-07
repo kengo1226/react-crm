@@ -52,7 +52,6 @@ export function SignUp() {
         return;
       }
 
-      // Email confirmation is enabled: Supabase creates the user but has no session yet.
       setNotice(
         "確認メールを送信しました。メール内のリンクを開くとログインできます。",
       );
@@ -88,7 +87,7 @@ export function SignUp() {
               required
               value={values.name}
               onChange={handleChange("name")}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-blue-500"
+              className="mt-1 block w-full border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-blue-500"
             />
           </div>
 
@@ -107,7 +106,7 @@ export function SignUp() {
               required
               value={values.email}
               onChange={handleChange("email")}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-blue-500"
+              className="mt-1 block w-full border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-blue-500"
             />
           </div>
 
@@ -128,7 +127,7 @@ export function SignUp() {
                 required
                 value={values.password}
                 onChange={handleChange("password")}
-                className="block w-full rounded-md border border-gray-300 px-3 py-2 pr-20 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-blue-500"
+                className="block w-full border border-gray-300 px-3 py-2 pr-20 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-blue-500"
               />
               <button
                 type="button"
@@ -162,7 +161,7 @@ export function SignUp() {
                 value={values.confirm}
                 onChange={handleChange("confirm")}
                 aria-describedby={hasConfirmError ? "confirm-error" : undefined}
-                className={`block w-full rounded-md border px-3 py-2 pr-20 shadow-sm focus:outline-none ${hasConfirmError ? "border-red-500 focus:border-red-500 focus:ring-red-500" : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"}`}
+                className={`block w-full border px-3 py-2 pr-20 shadow-sm focus:outline-none ${hasConfirmError ? "border-red-500 focus:border-red-500 focus:ring-red-500" : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"}`}
               />
               <button
                 type="button"
@@ -198,7 +197,7 @@ export function SignUp() {
           <button
             type="submit"
             disabled={!isValid || isSubmitting}
-            className="flex w-full justify-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex w-full justify-center bg-blue-700 px-4 py-2 text-md font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSubmitting ? "登録中..." : "アカウントを作成"}
           </button>

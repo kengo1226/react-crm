@@ -1,27 +1,66 @@
 import { useParams, useLocation, useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { supabase } from "../lib/supabase";
+import type { Customer } from "../types";
 
 export const CustomerEdit = () => {
   const { id } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
 
-  const customer = location.state?.customer;
+  const initialCustomer = (location.state?.customer as Customer) || undefined;
+
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   //   既存の項目に詳細項目を追加
-  const [formData, setFormData] = useState({
-    id: customer?.id || id,
-    companyName: customer?.companyName || "",
-    name: customer?.name || "",
-    status: customer?.status || "未対応",
-    department: customer?.department || "",
-    phone: customer?.phone || "",
-    email: customer?.email || "",
-    notes: customer?.notes || "",
-  });
+  const [formData, setFormData] = useState<Customer>(() => ({
+    id: initialCustomer?.id ?? id ?? "",
+    companyName: initialCustomer?.companyName ?? "",
+    name: initialCustomer?.name ?? "",
+    status: initialCustomer?.status ?? "未対応",
+    department: initialCustomer?.department ?? "",
+    phone: initialCustomer?.phone ?? "",
+    email: initialCustomer?.email ?? "",
+    notes: initialCustomer?.notes ?? "",
+  }));
 
-  // データがない時の処理
-  if (!customer) {
+  const [loading, setLoading] = useState(!initialCustomer);
+  const [notFound, setNotFound] = useState(false);
+
+  useEffect(() => {
+    if (!id) return;
+    let ignore = false;
+
+    const fetchCustomer = async () => {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from("customers")
+        .select("*")
+        .eq("id", id)
+        .single();
+
+      if (ignore) return;
+
+      if (error || !data) {
+        console.error(error, "データ取得失敗");
+        setNotFound(true);
+      } else {
+        setFormData(data);
+      }
+      setLoading(false);
+    };
+
+    fetchCustomer();
+
+    return () => {
+      ignore = true;
+    };
+  }, [id]);
+
+  if (loading) return <div className="p-8">読み込み中...</div>;
+
+  if (notFound) {
     return (
       <div className="p-8">
         <p>顧客データが見つかりません。</p>
@@ -49,8 +88,33 @@ export const CustomerEdit = () => {
   };
 
   //   保存ボタンのイベント
-  const handleSave = () => {
-    console.log("保存しました");
+  const handleSave = async () => {
+    if (!id) return;
+    setSaving(true);
+    setSaveError(null);
+
+    const { error } = await supabase
+      .from("customers")
+      .update({
+        companyName: formData.companyName,
+        name: formData.name,
+        status: formData.status,
+        department: formData.department,
+        phone: formData.phone,
+        email: formData.email,
+        notes: formData.notes,
+      })
+      .eq("id", id);
+
+    setSaving(false);
+
+    if (error) {
+      console.error("保存に失敗しました:", error);
+      setSaveError("保存に失敗しました。もう一度お試しください。");
+      return;
+    }
+
+    navigate("/customers");
   };
 
   return (
@@ -73,8 +137,9 @@ export const CustomerEdit = () => {
           <button
             onClick={handleSave}
             className="px-4 py-2 text-white bg-blue-600 hover:bg-blue-700 font-bold rounded-md shadow-sm transition"
+            disabled={saving}
           >
-            保存する
+            {saving ? "保存中" : "保存する"}
           </button>
         </div>
       </header>
