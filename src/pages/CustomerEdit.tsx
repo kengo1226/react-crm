@@ -144,6 +144,8 @@ export const CustomerEdit = () => {
         </div>
       </header>
 
+      {saveError && <p className="text-red-600 text-sm mb-4">{saveError}</p>}
+
       {/* フォーム部分 */}
       <div className="bg-white border border-gray-300 rounded-md shadow-sm p-6 space-y-6">
         {/* 基本情報セクション */}
