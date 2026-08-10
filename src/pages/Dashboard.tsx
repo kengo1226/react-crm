@@ -18,28 +18,6 @@ const announcements = [
   },
 ];
 
-// 過去のダミーデータ
-// const summaryRows = [
-//   {
-//     label: "登録顧客数",
-//     value: "100",
-//     unit: "社",
-//     description: "登録済みの顧客（ダミーデータ）",
-//   },
-//   {
-//     label: "今月の新規顧客",
-//     value: "20",
-//     unit: "社",
-//     description: "今月追加した顧客（ダミーデータ）",
-//   },
-//   {
-//     label: "対応予定",
-//     value: "10",
-//     unit: "件",
-//     description: "期限が近い対応（ダミーデータ）",
-//   },
-// ];
-
 export const Dashboard = () => {
   const [totalCount, setTotalCount] = useState<number | null>(null);
   const [thisMonthCount, setThisMonthCount] = useState<number | null>(null);
@@ -47,13 +25,7 @@ export const Dashboard = () => {
   useEffect(() => {
     let ignore = false;
 
-    const fetchDashboardCounts = async () => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
-      if (!user) return;
-
+    const fetchCounts = async (userId: string) => {
       const monthStart = new Date(
         new Date().getFullYear(),
         new Date().getMonth(),
@@ -64,11 +36,11 @@ export const Dashboard = () => {
         supabase
           .from("customers")
           .select("*", { count: "exact", head: true })
-          .eq("user_id", user.id),
+          .eq("user_id", userId),
         supabase
           .from("customers")
           .select("*", { count: "exact", head: true })
-          .eq("user_id", user.id)
+          .eq("user_id", userId)
           .gte("created_at", monthStart),
       ]);
 
@@ -86,9 +58,21 @@ export const Dashboard = () => {
       setThisMonthCount(monthRes.count ?? 0);
     };
 
-    fetchDashboardCounts();
+    // 今のセッションを確認
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session?.user) fetchCounts(session.user.id);
+    });
+
+    // ログイン直後などで変化を監視
+    const { data: listener } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        if (session?.user) fetchCounts(session.user.id);
+      },
+    );
+
     return () => {
       ignore = true;
+      listener.subscription.unsubscribe();
     };
   }, []);
 
@@ -127,29 +111,6 @@ export const Dashboard = () => {
           description="対応予定の顧客数（ここはダミーです）"
           value={0}
         />
-        {/* {summaryRows.map((summary) => (
-          <section
-            key={summary.label}
-            className="border border-gray-300 bg-white shadow-sm"
-            aria-labelledby={`summary-${summary.label}`}
-          >
-            <h2
-              id={`summary-${summary.label}`}
-              className="border-b border-gray-300 bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-700"
-            >
-              {summary.label}
-            </h2>
-            <div className="flex items-end justify-between px-4 py-4">
-              <p className="text-sm text-gray-500">{summary.description}</p>
-              <p className="text-xl font-semibold tabular-nums text-gray-900">
-                {summary.value}
-                <span className="ml-1 text-sm font-normal text-gray-600">
-                  {summary.unit}
-                </span>
-              </p>
-            </div>
-          </section>
-        ))} */}
       </div>
 
       <div className="grid items-start gap-5 lg:grid-cols-3">
